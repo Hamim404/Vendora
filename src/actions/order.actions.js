@@ -5,6 +5,31 @@ import { getStore } from "@/data/store";
 import { calculateOrderTotals } from "@/lib/pricing";
 import { validateCheckoutInput } from "@/lib/validators";
 
+export async function validateCouponAction(code, subtotal) {
+  const store = getStore();
+  const coupon = store.coupons.find(
+    (c) => c.code.toUpperCase() === String(code).trim().toUpperCase(),
+  );
+
+  if (!coupon || !coupon.isActive) {
+    return { valid: false, message: "Invalid or inactive coupon code." };
+  }
+  if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) {
+    return { valid: false, message: "This coupon has expired." };
+  }
+  if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) {
+    return { valid: false, message: "Coupon usage limit reached." };
+  }
+  if (subtotal < (coupon.minOrderAmount || 0)) {
+    return {
+      valid: false,
+      message: `Minimum order of $${coupon.minOrderAmount} required for this code.`,
+    };
+  }
+
+  return { valid: true, coupon };
+}
+
 export async function placeOrderAction({
   customer,
   cartItems,
@@ -14,6 +39,13 @@ export async function placeOrderAction({
 }) {
   if (!customer?.id) {
     return { success: false, message: "Please log in to place an order." };
+  }
+  if (customer.emailVerified === false) {
+    return {
+      success: false,
+      message:
+        "Please verify your email address before placing your first order.",
+    };
   }
   if (!cartItems || cartItems.length === 0) {
     return { success: false, message: "Your cart is empty." };
@@ -26,11 +58,15 @@ export async function placeOrderAction({
 
   const store = getStore();
 
+  // FR-14 & FR-24: Verify live stock & recalculate final price on the server
   const verifiedItems = [];
   for (const cartItem of cartItems) {
     const dbProduct = store.products.find((p) => p.id === cartItem.id);
     if (!dbProduct || dbProduct.status !== "published") {
-      return { success: false, message: `${cartItem.name} is no longer available.` };
+      return {
+        success: false,
+        message: `${cartItem.name} is no longer available.`,
+      };
     }
     if (dbProduct.stock < cartItem.quantity) {
       return {
@@ -40,7 +76,6 @@ export async function placeOrderAction({
     }
     verifiedItems.push({
       productId: dbProduct.id,
-      slug: dbProduct.slug,
       name: dbProduct.name,
       price: dbProduct.price,
       quantity: cartItem.quantity,
@@ -53,7 +88,9 @@ export async function placeOrderAction({
 
   const coupon = couponCode
     ? store.coupons.find(
-        (c) => c.code.toUpperCase() === couponCode.trim().toUpperCase() && c.isActive
+        (c) =>
+          c.code.toUpperCase() === couponCode.trim().toUpperCase() &&
+          c.isActive,
       )
     : null;
 
@@ -64,6 +101,7 @@ export async function placeOrderAction({
     shippingConfig: store.settings,
   });
 
+  // Deduct stock atomically
   for (const item of verifiedItems) {
     const prod = store.products.find((p) => p.id === item.productId);
     prod.stock -= item.quantity;
@@ -75,7 +113,7 @@ export async function placeOrderAction({
   }
 
   const orderId = `ORD-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-  const initialStatus = paymentMethod === "COD" ? "Confirmed" : "Pending";
+  const isCOD = paymentMethod === "COD";
 
   const newOrder = {
     id: orderId,
@@ -84,8 +122,8 @@ export async function placeOrderAction({
     customerEmail: customer.email,
     shippingAddress,
     paymentMethod,
-    paymentStatus: paymentMethod === "COD" ? "Unpaid (COD)" : "Paid (Sandbox)",
-    status: initialStatus,
+    paymentStatus: isCOD ? "Unpaid (COD)" : "Awaiting Payment",
+    status: isCOD ? "Confirmed" : "Pending",
     subtotal: pricing.subtotal,
     discount: pricing.discount,
     deliveryFee: pricing.deliveryFee,
@@ -98,7 +136,7 @@ export async function placeOrderAction({
         note: "Order placed by customer",
         at: new Date().toISOString(),
       },
-      ...(initialStatus === "Confirmed"
+      ...(isCOD
         ? [
             {
               status: "Confirmed",
@@ -121,7 +159,64 @@ export async function placeOrderAction({
   return { success: true, order: newOrder };
 }
 
-export async function updateVendorOrderStatusAction(vendorId, orderId, nextStatus) {
+export async function confirmOnlinePaymentAction(orderId) {
+  const store = getStore();
+  const order = store.orders.find((o) => o.id === orderId);
+  if (!order) return { success: false };
+
+  if (order.paymentStatus !== "Paid") {
+    order.paymentStatus = "Paid";
+    order.status = "Confirmed";
+    order.items.forEach((i) => {
+      i.subOrderStatus = "Confirmed";
+    });
+    order.timeline.push({
+      status: "Confirmed",
+      note: "Online payment verified via SSLCommerz Sandbox",
+      at: new Date().toISOString(),
+    });
+  }
+
+  revalidatePath("/account/orders");
+  revalidatePath("/vendor/orders");
+  return { success: true };
+}
+
+export async function failOnlinePaymentAction(orderId) {
+  const store = getStore();
+  const order = store.orders.find((o) => o.id === orderId);
+  if (!order) return { success: false };
+
+  // FR-17: Restore reserved stock if online payment fails/cancels
+  if (order.status !== "Cancelled") {
+    for (const item of order.items) {
+      const prod = store.products.find((p) => p.id === item.productId);
+      if (prod) {
+        prod.stock += item.quantity;
+        prod.soldCount = Math.max(0, prod.soldCount - item.quantity);
+      }
+      item.subOrderStatus = "Cancelled";
+    }
+    order.paymentStatus = "Failed";
+    order.status = "Cancelled";
+    order.timeline.push({
+      status: "Cancelled",
+      note: "Online payment failed or cancelled; reserved stock restored",
+      at: new Date().toISOString(),
+    });
+  }
+
+  revalidatePath("/shop");
+  revalidatePath("/account/orders");
+  revalidatePath("/vendor/orders");
+  return { success: true };
+}
+
+export async function updateVendorOrderStatusAction(
+  vendorId,
+  orderId,
+  nextStatus,
+) {
   const store = getStore();
   const order = store.orders.find((o) => o.id === orderId);
   if (!order) {

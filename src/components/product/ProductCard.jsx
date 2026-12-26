@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { Card, Button } from "@heroui/react";
 import { Heart, ShoppingCart, Star } from "lucide-react";
@@ -18,7 +19,6 @@ export function ProductCard({ product }) {
   const outOfStock = product.stock <= 0;
   const wishlisted = mounted && isWishlisted(product.id);
 
-
   const discountPercent = product.oldPrice
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
     : 0;
@@ -32,18 +32,19 @@ export function ProductCard({ product }) {
       <Card className="h-full overflow-hidden border border-divider/60">
         {/* Image & Badges */}
         <div className="relative aspect-square w-full overflow-hidden bg-default-100">
-          <Link href={`/product/${product.slug}`}>
-            <img
+          <Link href={`/product/${product.id}`} className="block relative h-full w-full">
+            <Image
               src={product.image}
               alt={product.name}
-              loading="lazy"
-              className={`h-full w-full object-cover transition-transform duration-300 hover:scale-105 ${
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className={`object-cover transition-transform duration-300 hover:scale-105 ${
                 outOfStock ? "opacity-55 grayscale" : ""
               }`}
             />
           </Link>
 
-          <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
+          <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10">
             {outOfStock ? (
               <span className="badge badge-error badge-sm font-medium text-white">
                 Out of Stock
@@ -63,7 +64,7 @@ export function ProductCard({ product }) {
             variant="secondary"
             aria-label="Toggle wishlist"
             onPress={() => toggleWishlist(product.id)}
-            className="absolute top-2.5 right-2.5 rounded-full bg-background/80 backdrop-blur-sm"
+            className="absolute top-2.5 right-2.5 z-10 rounded-full bg-background/80 backdrop-blur-sm"
           >
             <Heart
               className={`h-4 w-4 transition-colors ${
@@ -77,12 +78,12 @@ export function ProductCard({ product }) {
         <Card.Content className="p-3.5 flex flex-col justify-between gap-2">
           <div>
             <Link
-              href={`/vendors/${product.vendor.slug}`}
+              href={`/vendors/${product.vendorId}`}
               className="text-xs text-default-400 hover:text-primary transition-colors"
             >
               {product.vendor.name}
             </Link>
-            <Link href={`/product/${product.slug}`}>
+            <Link href={`/product/${product.id}`}>
               <h3 className="font-semibold text-sm line-clamp-2 mt-0.5 hover:text-primary transition-colors">
                 {product.name}
               </h3>

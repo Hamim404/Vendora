@@ -10,7 +10,7 @@ export async function getProducts({
   inStockOnly = false,
   sort = "newest",
   page = 1,
-  vendorSlug = "",
+  vendorId = "",
 } = {}) {
   const store = getStore();
 
@@ -36,8 +36,8 @@ export async function getProducts({
     list = list.filter((p) => p.categorySlug === category);
   }
 
-  if (vendorSlug) {
-    list = list.filter((p) => p.vendor.slug === vendorSlug);
+  if (vendorId) {
+    list = list.filter((p) => p.vendorId === vendorId);
   }
 
   if (minPrice > 0) {
@@ -74,9 +74,11 @@ export async function getProducts({
   };
 }
 
-export async function getProductBySlug(slug) {
+export async function getProductById(productId) {
   const store = getStore();
-  const product = store.products.find((p) => p.slug === slug && p.status === "published");
+  const product = store.products.find(
+    (p) => p.id === productId && p.status === "published"
+  );
   if (!product) return null;
 
   const reviews = store.reviews.filter((r) => r.productId === product.id);
@@ -100,11 +102,12 @@ export async function getApprovedVendors() {
   return getStore().vendors.filter((v) => v.status === "approved");
 }
 
-export async function getVendorBySlug(slug) {
+export async function getVendorById(vendorId) {
   const store = getStore();
-  return store.vendors.find((v) => v.slug === slug && v.status === "approved") || null;
+  return store.vendors.find((v) => v.id === vendorId && v.status === "approved") || null;
 }
 
 export async function getActiveCoupons() {
   return getStore().coupons.filter((c) => c.isActive);
 }
+
