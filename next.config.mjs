@@ -21,6 +21,10 @@ const nextConfig = {
         protocol: "https",
         hostname: "https://unsplash.com",
       },
+      {
+        protocol: "https",
+        hostname: "unsplash.com",
+      },
     ],
   },
 };

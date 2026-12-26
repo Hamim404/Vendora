@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Star, Store, ShieldCheck, Truck, RotateCcw } from "lucide-react";
-import { getProductBySlug } from "@/services/products";
+import { getProductById } from "@/services/products";
 import { getStore } from "@/data/store";
 import { formatCurrency } from "@/lib/format";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
@@ -11,8 +11,8 @@ import { ProductReviews } from "@/components/product/ProductReviews";
 import { ProductCard } from "@/components/product/ProductCard";
 
 export async function generateMetadata({ params }) {
-  const { slug } = await params;
-  const data = await getProductBySlug(slug);
+  const { productId } = await params;
+  const data = await getProductById(productId);
   if (!data) return { title: "Product Not Found" };
 
   return {
@@ -26,8 +26,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ProductDetailPage({ params }) {
-  const { slug } = await params;
-  const data = await getProductBySlug(slug);
+  const { productId } = await params;
+  const data = await getProductById(productId);
   if (!data) notFound();
 
   const { product, reviews, related } = data;

@@ -8,7 +8,12 @@ import { WishlistProvider } from "@/context/WishlistContext";
 
 export function Providers({ children }) {
   return (
-    <NextThemesProvider attribute="class" defaultTheme="light">
+    <NextThemesProvider
+      attribute="class"
+      defaultTheme="light"
+      enableSystem={false}
+      disableTransitionOnChange
+    >
       <MotionConfig reducedMotion="user">
         <AuthProvider>
           <CartProvider>
