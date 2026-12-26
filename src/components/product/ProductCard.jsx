@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Card, Button } from "@heroui/react";
@@ -8,11 +9,15 @@ import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { formatCurrency } from "@/lib/format";
 
+const emptySubscribe = () => () => {};
+
 export function ProductCard({ product }) {
   const { addItem } = useCart();
   const { toggleWishlist, isWishlisted } = useWishlist();
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const outOfStock = product.stock <= 0;
-  const wishlisted = isWishlisted(product.id);
+  const wishlisted = mounted && isWishlisted(product.id);
+
 
   const discountPercent = product.oldPrice
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)

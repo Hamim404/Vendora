@@ -145,7 +145,10 @@ export function Footer() {
                 <span>Subscribed! Check your inbox for deals.</span>
               </div>
             ) : (
-              <form onSubmit={handleSubscribe} className="flex items-center gap-2">
+              <form
+                onSubmit={handleSubscribe}
+                className="flex items-center gap-2"
+              >
                 <div className="relative flex-1 flex items-center">
                   <Mail className="h-4 w-4 text-default-400 absolute left-3 pointer-events-none" />
                   <Input
@@ -167,10 +170,8 @@ export function Footer() {
         </div>
 
         <div className="mt-10 border-t border-divider pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-default-400">
-          <p>
-            © {new Date().getFullYear()} Vendora Marketplace. All rights
-            reserved.
-          </p>
+          <p>© 2027 Vendora Marketplace. All rights reserved.</p>
+
           <div className="flex gap-4">
             <a href="#" className="hover:text-foreground">
               Facebook

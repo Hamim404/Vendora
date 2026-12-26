@@ -1,17 +1,10 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import {
-  Button,
-  Input,
-  Dropdown,
-  Avatar,
-  Label,
-  Separator,
-} from "@heroui/react";
+import { Button, Input } from "@heroui/react";
 import {
   Search,
   ShoppingCart,
@@ -37,6 +30,8 @@ const emptySubscribe = () => () => {};
 
 export function Navbar({ categories = [] }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [catOpen, setCatOpen] = useState(false);
+  const [userOpen, setUserOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -48,6 +43,21 @@ export function Navbar({ categories = [] }) {
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const router = useRouter();
+
+  const catRef = useRef(null);
+  const userRef = useRef(null);
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (catRef.current && !catRef.current.contains(e.target))
+        setCatOpen(false);
+      if (userRef.current && !userRef.current.contains(e.target))
+        setUserOpen(false);
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -87,7 +97,7 @@ export function Navbar({ categories = [] }) {
           </Link>
         </div>
 
-        {/* Center: Desktop Links */}
+        {/* Center: Desktop Navigation */}
         <ul className="hidden lg:flex items-center gap-6 text-sm font-medium">
           <li>
             <Link href="/" className="hover:text-primary transition-colors">
@@ -99,35 +109,36 @@ export function Navbar({ categories = [] }) {
               Shop
             </Link>
           </li>
-          <li>
-            <Dropdown>
-              <Dropdown.Trigger>
-                <button
-                  type="button"
-                  className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
-                >
-                  <span>Categories</span>
-                  <ChevronDown className="h-4 w-4" />
-                </button>
-              </Dropdown.Trigger>
-              <Dropdown.Popover>
-                <Dropdown.Menu
-                  aria-label="Product Categories"
-                  onAction={(key) => router.push(`/shop?category=${key}`)}
-                >
-                  {categories.map((cat) => (
-                    <Dropdown.Item
-                      key={cat.slug}
-                      id={cat.slug}
-                      textValue={cat.name}
-                    >
-                      <Label>{cat.name}</Label>
-                    </Dropdown.Item>
-                  ))}
-                </Dropdown.Menu>
-              </Dropdown.Popover>
-            </Dropdown>
+
+          {/* Categories Dropdown */}
+          <li ref={catRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setCatOpen((prev) => !prev)}
+              className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
+            >
+              <span>Categories</span>
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${catOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+
+            {catOpen && (
+              <div className="absolute left-0 mt-3 w-56 rounded-xl border border-divider bg-content1 p-1.5 shadow-lg z-50">
+                {categories.map((cat) => (
+                  <Link
+                    key={cat.id}
+                    href={`/shop?category=${cat.slug}`}
+                    onClick={() => setCatOpen(false)}
+                    className="block rounded-lg px-3 py-2 text-sm hover:bg-default-100 transition-colors"
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
+              </div>
+            )}
           </li>
+
           <li>
             <Link
               href="/vendors"
@@ -162,7 +173,7 @@ export function Navbar({ categories = [] }) {
           </li>
         </ul>
 
-        {/* Right: Search, Theme, Wishlist, Cart, User */}
+        {/* Right: Search, Theme, Wishlist, Cart, Account */}
         <div className="flex items-center gap-2 sm:gap-3">
           <form
             onSubmit={handleSearch}
@@ -201,7 +212,7 @@ export function Navbar({ categories = [] }) {
             className="relative inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-default-100 transition-colors"
           >
             <Heart className="h-4 w-4" />
-            {wishlistCount > 0 && (
+            {mounted && wishlistCount > 0 && (
               <span className="badge badge-error badge-xs absolute -top-0.5 -right-0.5 text-white">
                 {wishlistCount}
               </span>
@@ -215,135 +226,128 @@ export function Navbar({ categories = [] }) {
             className="relative inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-default-100 transition-colors"
           >
             <ShoppingCart className="h-4 w-4" />
-            {cartCount > 0 && (
+            {mounted && cartCount > 0 && (
               <span className="badge badge-primary badge-xs absolute -top-0.5 -right-0.5">
                 {cartCount}
               </span>
             )}
           </Link>
 
-          {/* User Dropdown or Login/Register */}
-          {isLoggedIn ? (
-            <Dropdown>
-              <Dropdown.Trigger>
-                <button
-                  type="button"
-                  className="cursor-pointer rounded-full outline-none"
-                >
-                  <Avatar size="sm">
-                    <Avatar.Fallback>
-                      {user.name?.slice(0, 2).toUpperCase()}
-                    </Avatar.Fallback>
-                  </Avatar>
-                </button>
-              </Dropdown.Trigger>
-              <Dropdown.Popover placement="bottom end">
-                <Dropdown.Menu
-                  aria-label="Account Actions"
-                  onAction={(key) => {
-                    if (key === "account") router.push("/account/profile");
-                    else if (key === "orders") router.push("/account/orders");
-                    else if (key === "vendor-dash")
-                      router.push("/vendor/dashboard");
-                    else if (key === "admin-panel")
-                      router.push("/admin/dashboard");
-                    else if (key === "switch-customer")
-                      switchDemoRole("customer");
-                    else if (key === "switch-vendor") switchDemoRole("vendor");
-                    else if (key === "switch-admin") switchDemoRole("admin");
-                    else if (key === "logout") logout();
-                  }}
-                >
-                  <Dropdown.Section>
-                    <Dropdown.Item
-                      id="profile-info"
-                      textValue={user.name}
-                      isDisabled
-                    >
-                      <div className="flex flex-col">
-                        <span className="font-semibold text-foreground">
-                          {user.name}
-                        </span>
-                        <span className="text-xs text-default-500">
-                          Roles: {user.roles.join(", ")}
-                        </span>
-                      </div>
-                    </Dropdown.Item>
-                    <Dropdown.Item id="account" textValue="My Account">
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        <Label>My Account</Label>
-                      </div>
-                    </Dropdown.Item>
-                    <Dropdown.Item id="orders" textValue="My Orders">
-                      <div className="flex items-center gap-2">
-                        <Package className="h-4 w-4" />
-                        <Label>My Orders</Label>
-                      </div>
-                    </Dropdown.Item>
-                    {hasRole("vendor") && (
-                      <Dropdown.Item
-                        id="vendor-dash"
-                        textValue="Vendor Dashboard"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Store className="h-4 w-4" />
-                          <Label>Vendor Dashboard</Label>
-                        </div>
-                      </Dropdown.Item>
-                    )}
-                    {hasRole("admin") && (
-                      <Dropdown.Item id="admin-panel" textValue="Admin Panel">
-                        <div className="flex items-center gap-2">
-                          <ShieldCheck className="h-4 w-4" />
-                          <Label>Admin Panel</Label>
-                        </div>
-                      </Dropdown.Item>
-                    )}
-                  </Dropdown.Section>
-                  <Separator />
+          {/* User Menu or Login/Register */}
+          {mounted && isLoggedIn ? (
+            <div ref={userRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setUserOpen((prev) => !prev)}
+                aria-label="User menu"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground cursor-pointer hover:opacity-90 transition-opacity"
+              >
+                {user.name?.slice(0, 2).toUpperCase()}
+              </button>
 
-                  <Dropdown.Section>
-                    <Dropdown.Item
-                      id="switch-customer"
-                      textValue="Switch to Customer"
-                    >
-                      <div className="flex items-center gap-2 text-xs">
-                        <Users className="h-3.5 w-3.5" />
-                        <Label>Demo: Customer</Label>
-                      </div>
-                    </Dropdown.Item>
-                    <Dropdown.Item
-                      id="switch-vendor"
-                      textValue="Switch to Vendor"
-                    >
-                      <div className="flex items-center gap-2 text-xs">
-                        <Store className="h-3.5 w-3.5" />
-                        <Label>Demo: Vendor</Label>
-                      </div>
-                    </Dropdown.Item>
-                    <Dropdown.Item
-                      id="switch-admin"
-                      textValue="Switch to Admin"
-                    >
-                      <div className="flex items-center gap-2 text-xs">
-                        <ShieldCheck className="h-3.5 w-3.5" />
-                        <Label>Demo: Admin</Label>
-                      </div>
-                    </Dropdown.Item>
-                  </Dropdown.Section>
+              {userOpen && (
+                <div className="absolute right-0 mt-3 w-64 rounded-xl border border-divider bg-content1 p-2 shadow-lg z-50 space-y-1 text-sm">
+                  <div className="px-3 py-2 border-b border-divider">
+                    <p className="font-semibold text-foreground">{user.name}</p>
+                    <p className="text-xs text-default-500">
+                      Roles: {user.roles.join(", ")}
+                    </p>
+                  </div>
 
-                  <Separator />
+                  <Link
+                    href="/account/profile"
+                    onClick={() => setUserOpen(false)}
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-default-100 transition-colors"
+                  >
+                    <User className="h-4 w-4 text-default-500" />
+                    <span>My Account</span>
+                  </Link>
 
-                  <Dropdown.Item id="logout" textValue="Logout">
-                    <div className="flex items-center gap-2 text-danger">
+                  <Link
+                    href="/account/orders"
+                    onClick={() => setUserOpen(false)}
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-default-100 transition-colors"
+                  >
+                    <Package className="h-4 w-4 text-default-500" />
+                    <span>My Orders</span>
+                  </Link>
+
+                  {hasRole("vendor") && (
+                    <Link
+                      href="/vendor/dashboard"
+                      onClick={() => setUserOpen(false)}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-default-100 transition-colors"
+                    >
+                      <Store className="h-4 w-4 text-primary" />
+                      <span>Vendor Dashboard</span>
+                    </Link>
+                  )}
+                  {hasRole("admin") && (
+                    <Link
+                      href="/admin/dashboard"
+                      onClick={() => setUserOpen(false)}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-default-100 transition-colors"
+                    >
+                      <ShieldCheck className="h-4 w-4 text-warning" />
+                      <span>Admin Panel</span>
+                    </Link>
+                  )}
+
+                  <div className="border-t border-divider pt-1 mt-1">
+                    <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-default-400">
+                      Demo Role Switcher
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchDemoRole("customer");
+                        setUserOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs hover:bg-default-100 cursor-pointer"
+                    >
+                      <Users className="h-3.5 w-3.5" />
+                      <span>Switch to Customer</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchDemoRole("vendor");
+                        setUserOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs hover:bg-default-100 cursor-pointer"
+                    >
+                      <Store className="h-3.5 w-3.5" />
+                      <span>Switch to Vendor</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchDemoRole("admin");
+                        setUserOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs hover:bg-default-100 cursor-pointer"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      <span>Switch to Admin</span>
+                    </button>
+                  </div>
+
+                  <div className="border-t border-divider pt-1 mt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logout();
+                        setUserOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-danger hover:bg-danger/10 cursor-pointer"
+                    >
                       <LogOut className="h-4 w-4" />
-                      <Label>Logout</Label>
-                    </div>
-                  </Dropdown.Item>
-                </Dropdown.Menu>
-              </Dropdown.Popover>
-            </Dropdown>
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           ) : (
             <div className="flex items-center gap-1.5">
               <Link href="/login">
