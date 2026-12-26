@@ -9,16 +9,16 @@ export function proxy(request) {
   const isLoggedIn = roles.length > 0;
 
   if (isLoggedIn && status === "blocked") {
-    return NextResponse.redirect(new URL("/login?error=blocked", request.url));
+    return NextResponse.redirect(new URL("/auth/login?error=blocked", request.url));
   }
 
   if (pathname.startsWith("/account") && !isLoggedIn) {
-    return NextResponse.redirect(new URL(`/login?next=${pathname}`, request.url));
+    return NextResponse.redirect(new URL(`/auth/login?next=${pathname}`, request.url));
   }
 
   if (pathname.startsWith("/vendor")) {
     if (!isLoggedIn) {
-      return NextResponse.redirect(new URL(`/login?next=${pathname}`, request.url));
+      return NextResponse.redirect(new URL(`/auth/login?next=${pathname}`, request.url));
     }
     if (!roles.includes("vendor") || status === "suspended") {
       return NextResponse.redirect(new URL("/account/become-seller", request.url));

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button, Input } from "@heroui/react";
 import { Mail, Lock, AlertCircle, Store, ShieldCheck, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
-export default function LoginPage() {
+function LoginForm() {
   const { switchDemoRole } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -77,7 +77,7 @@ export default function LoginPage() {
           <div className="flex items-center justify-between">
             <label className="text-xs font-medium text-default-600">Password</label>
             <Link
-              href="/forgot-password"
+              href="/auth/forgot-password"
               className="text-xs text-primary hover:underline"
             >
               Forgot password?
@@ -101,7 +101,7 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      {/* Quick Demo Role Login */}
+      {/* One-Click Demo Access */}
       <div className="border-t border-divider pt-4 space-y-2.5">
         <p className="text-center text-xs font-semibold uppercase tracking-wider text-default-400">
           One-Click Demo Access
@@ -145,10 +145,18 @@ export default function LoginPage() {
 
       <p className="text-center text-xs text-default-500">
         Don’t have an account?{" "}
-        <Link href="/register" className="text-primary font-semibold hover:underline">
+        <Link href="/auth/register" className="text-primary font-semibold hover:underline">
           Create one
         </Link>
       </p>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="h-96 rounded-2xl bg-default-200 animate-pulse" />}>
+      <LoginForm />
+    </Suspense>
   );
 }

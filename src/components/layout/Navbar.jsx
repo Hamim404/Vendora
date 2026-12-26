@@ -233,7 +233,7 @@ export function Navbar({ categories = [] }) {
             )}
           </Link>
 
-          {/* User Menu or Login/Register */}
+          {/* User Menu or Login/register */}
           {mounted && isLoggedIn ? (
             <div ref={userRef} className="relative">
               <button
@@ -350,12 +350,12 @@ export function Navbar({ categories = [] }) {
             </div>
           ) : (
             <div className="flex items-center gap-1.5">
-              <Link href="/login">
+              <Link href="/auth/login">
                 <Button variant="ghost" size="sm">
                   Login
                 </Button>
               </Link>
-              <Link href="/register">
+              <Link href="/auth/register">
                 <Button variant="primary" size="sm" className="rounded-full">
                   Register
                 </Button>
