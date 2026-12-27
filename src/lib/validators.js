@@ -1,79 +1,56 @@
-import { LIMITS } from "./constants";
-
 export function validateImageFile(file) {
-  if (!file) {
-    return { valid: false, error: "Please select an image file." };
+  if (!file) return { valid: false, error: "No file selected." };
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowedTypes.includes(file.type)) {
+    return { valid: false, error: "Only JPG, PNG, and WebP images are allowed." };
   }
-  if (!LIMITS.ALLOWED_IMAGE_TYPES.includes(file.type)) {
-    return {
-      valid: false,
-      error: "Only JPG, PNG, and WebP images are allowed.",
-    };
+  const maxBytes = 5 * 1024 * 1024; // 5 MB (FR-32)
+  if (file.size > maxBytes) {
+    return { valid: false, error: "Image must be 5 MB or smaller." };
   }
-  if (file.size > LIMITS.MAX_IMAGE_SIZE_BYTES) {
-    return {
-      valid: false,
-      error: "Image size must not exceed 5 MB.",
-    };
+  return { valid: true };
+}
+
+export function validateShippingAddress(addr) {
+  const errors = {};
+  if (!addr?.fullName?.trim() || addr.fullName.trim().length < 2) {
+    errors.fullName = "Recipient full name is required.";
   }
-  return { valid: true, error: null };
+  if (!addr?.phone?.trim() || addr.phone.trim().length < 7) {
+    errors.phone = "Valid phone number is required.";
+  }
+  if (!addr?.street?.trim() || addr.street.trim().length < 5) {
+    errors.street = "Complete street/house address is required.";
+  }
+  if (!addr?.city?.trim()) {
+    errors.city = "City / District is required.";
+  }
+  return {
+    valid: Object.keys(errors).length === 0,
+    errors,
+  };
 }
 
 export function validateProductInput(data) {
   const errors = {};
-
-  if (!data.name || data.name.trim().length < 3) {
+  if (!data?.name?.trim() || data.name.trim().length < 3) {
     errors.name = "Product title must be at least 3 characters.";
   }
-  if (!data.categorySlug) {
-    errors.categorySlug = "Please select a category.";
-  }
-  const price = Number(data.price);
+  const price = Number(data?.price);
   if (!price || price <= 0) {
     errors.price = "Price must be greater than $0.";
   }
-  if (data.oldPrice && Number(data.oldPrice) <= price) {
-    errors.oldPrice = "Regular price must be higher than the sale price.";
+  if (data?.oldPrice && Number(data.oldPrice) <= price) {
+    errors.oldPrice = "Regular price must be higher than sale price.";
   }
-  const stock = Number(data.stock);
-  if (Number.isNaN(stock) || stock < 0) {
+  if (Number(data?.stock) < 0 || Number.isNaN(Number(data?.stock))) {
     errors.stock = "Stock cannot be negative.";
   }
-  if (!data.description || data.description.trim().length < 10) {
+  if (!data?.description?.trim() || data.description.trim().length < 10) {
     errors.description = "Description must be at least 10 characters.";
   }
-
   return {
     valid: Object.keys(errors).length === 0,
     errors,
   };
 }
-
-export function validateCheckoutInput(data) {
-  const errors = {};
-
-  if (!data.fullName || data.fullName.trim().length < 2) {
-    errors.fullName = "Recipient name is required.";
-  }
-  if (!data.phone || !/^01[3-9]\d{8}$/.test(data.phone.trim())) {
-    errors.phone = "Enter a valid 11-digit mobile number (e.g., 017XXXXXXXX).";
-  }
-  if (!data.street || data.street.trim().length < 5) {
-    errors.street = "Please provide a complete street/house address.";
-  }
-  if (!data.city || data.city.trim().length < 2) {
-    errors.city = "City / District is required.";
-  }
-  if (!["INSIDE_DHAKA", "OUTSIDE_DHAKA"].includes(data.deliveryZone)) {
-    errors.deliveryZone = "Select a valid delivery zone.";
-  }
-  if (!["COD", "STRIPE"].includes(data.paymentMethod)) {
-    errors.paymentMethod = "Select a payment method.";
-  }
-
-  return {
-    valid: Object.keys(errors).length === 0,
-    errors,
-  };
-}
-
