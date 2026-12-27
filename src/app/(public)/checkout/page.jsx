@@ -94,7 +94,6 @@ export default function CheckoutPage() {
 
     setSubmitting(true);
     const res = await placeOrderAction({
-      customer: user,
       cartItems: items,
       shippingAddress: {
         fullName: form.fullName,
@@ -116,10 +115,10 @@ export default function CheckoutPage() {
 
     clearCart();
 
-    if (form.paymentMethod === "COD") {
-      router.push(`/checkout/success?orderId=${res.order.id}`);
+    if (form.paymentMethod === "STRIPE" && res.checkoutUrl) {
+      window.location.href = res.checkoutUrl;
     } else {
-      setStripeSessionOrder(res.order);
+      router.push(`/checkout/success?orderId=${res.order.id}`);
     }
   };
 

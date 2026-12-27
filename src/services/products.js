@@ -1,11 +1,27 @@
 import { apiFetchRaw } from "@/lib/api-client";
 
+export async function getCategories() {
+  return (await apiFetchRaw("/categories")) || [];
+}
+
+export async function getApprovedVendors() {
+  return (await apiFetchRaw("/vendors")) || [];
+}
+
+export async function getAllApprovedVendors() {
+  return getApprovedVendors();
+}
+
+export async function getActiveCoupons() {
+  return (await apiFetchRaw("/coupons/active")) || [];
+}
+
 export async function getHomePageData() {
   const [categories, vendors, allRes, activeCoupons] = await Promise.all([
-    apiFetchRaw("/categories"),
-    apiFetchRaw("/vendors"),
+    getCategories(),
+    getApprovedVendors(),
     apiFetchRaw("/products?sort=newest&page=1"),
-    apiFetchRaw("/coupons/active"),
+    getActiveCoupons(),
   ]);
 
   const allPublished = allRes?.items || [];
@@ -15,11 +31,11 @@ export async function getHomePageData() {
   const newArrivals = allPublished.slice(0, 8);
 
   return {
-    categories: categories || [],
-    vendors: vendors || [],
+    categories,
+    vendors,
     featuredProducts,
     newArrivals,
-    activeCoupons: activeCoupons || [],
+    activeCoupons,
   };
 }
 
@@ -41,10 +57,6 @@ export async function getProducts(filters = {}) {
 
 export async function getProductById(productId) {
   return apiFetchRaw(`/products/${encodeURIComponent(productId)}`);
-}
-
-export async function getAllApprovedVendors() {
-  return (await apiFetchRaw("/vendors")) || [];
 }
 
 export async function getVendorById(vendorId) {
