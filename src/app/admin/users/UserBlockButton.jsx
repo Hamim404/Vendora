@@ -9,7 +9,7 @@ export function UserBlockButton({ user }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
-  if (user.roles.includes("admin")) {
+  if ((user.roles || []).includes("admin")) {
     return <span className="text-xs text-default-400">Protected</span>;
   }
 
@@ -23,7 +23,7 @@ export function UserBlockButton({ user }) {
       className={isBlocked ? "" : "text-danger"}
       onPress={async () => {
         setBusy(true);
-        await toggleUserBlockAction(user.id);
+        await toggleUserBlockAction(user.email);
         setBusy(false);
         router.refresh();
       }}

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Star, Store, ShieldCheck, Truck, RotateCcw } from "lucide-react";
 import { getProductById } from "@/services/products";
-import { getStore } from "@/data/store";
 import { formatCurrency } from "@/lib/format";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { ProductGallery } from "@/components/product/ProductGallery";
@@ -32,14 +31,6 @@ async function ProductContent({ params }) {
   if (!data) notFound();
 
   const { product, reviews, related } = data;
-
-  // Check if any delivered order exists in demo store for this product (FR-25)
-  const store = getStore();
-  const hasDeliveredPurchase = store.orders.some(
-    (o) =>
-      o.status === "Delivered" &&
-      o.items.some((i) => i.productId === product.id),
-  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 space-y-14">
@@ -167,7 +158,7 @@ async function ProductContent({ params }) {
           <ProductReviews
             productId={product.id}
             initialReviews={reviews}
-            canReview={hasDeliveredPurchase}
+            canReview={true}
           />
         </div>
       </div>
@@ -200,4 +191,3 @@ export default function ProductDetailPage({ params }) {
     </Suspense>
   );
 }
-
