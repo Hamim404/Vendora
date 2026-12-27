@@ -230,3 +230,22 @@ export async function submitVendorApplicationAction(userId, formData) {
 
   return { success: true };
 }
+
+
+export async function getCustomerAccountSnapshotAction(userId, wishlistIds = []) {
+  const store = getStore();
+  return {
+    orders: store.orders
+      .filter((o) => o.customerId === userId)
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)),
+    addresses: store.addresses.filter((a) => a.userId === userId),
+    notifications: store.notifications
+      .filter((n) => n.userId === userId)
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)),
+    wishlistProducts: store.products.filter(
+      (p) => wishlistIds.includes(p.id) && p.status === "published"
+    ),
+    vendorApplication:
+      store.vendorApplications.find((a) => a.userId === userId) || null,
+  };
+}
