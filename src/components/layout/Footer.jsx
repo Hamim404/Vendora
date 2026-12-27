@@ -36,16 +36,20 @@ export function Footer() {
               independent sellers with fast delivery and secure checkout.
             </p>
             <div className="flex flex-wrap gap-1.5 pt-2">
-              {["bKash", "Nagad", "Visa", "Mastercard", "Cash on Delivery"].map(
-                (method) => (
-                  <span
-                    key={method}
-                    className="badge badge-outline badge-sm text-xs"
-                  >
-                    {method}
-                  </span>
-                ),
-              )}
+              {[
+                "Stripe",
+                "Visa",
+                "Mastercard",
+                "Apple Pay",
+                "Cash on Delivery",
+              ].map((method) => (
+                <span
+                  key={method}
+                  className="badge badge-outline badge-sm text-xs"
+                >
+                  {method}
+                </span>
+              ))}
             </div>
           </div>
 

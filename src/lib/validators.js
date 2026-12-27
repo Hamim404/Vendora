@@ -67,7 +67,7 @@ export function validateCheckoutInput(data) {
   if (!["INSIDE_DHAKA", "OUTSIDE_DHAKA"].includes(data.deliveryZone)) {
     errors.deliveryZone = "Select a valid delivery zone.";
   }
-  if (!["COD", "SSLCOMMERZ"].includes(data.paymentMethod)) {
+  if (!["COD", "STRIPE"].includes(data.paymentMethod)) {
     errors.paymentMethod = "Select a payment method.";
   }
 
