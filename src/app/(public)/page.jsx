@@ -267,7 +267,7 @@ export default async function HomePage() {
                       </div>
                     </div>
 
-                    <Link href={`/vendors/${vendor.slug}`}>
+                    <Link href={`/vendors/${vendor.id}`}>
                       <Button variant="secondary" size="sm">
                         Visit Shop
                       </Button>

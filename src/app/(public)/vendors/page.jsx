@@ -58,7 +58,7 @@ export default async function VendorsDirectoryPage() {
 
               <p className="text-sm text-default-500 line-clamp-2">{vendor.description}</p>
 
-              <Link href={`/vendors/${vendor.slug}`} className="block">
+              <Link href={`/vendors/${vendor.id}`} className="block">
                 <Button variant="secondary" size="sm" className="w-full">
                   Visit Storefront
                 </Button>
