@@ -39,9 +39,25 @@ export default function CustomerAddressesPage() {
   };
 
   useEffect(() => {
-    refreshAddresses();
+    if (!user?.id) return;
+    let ignore = false;
+
+    getCustomerAccountSnapshotAction(user.id).then((res) => {
+      if (!ignore) {
+        setAddresses(res.addresses);
+      }
+    });
+
+    return () => {
+      ignore = true;
+    };
   }, [user?.id]);
 
+  const reloadAddresses = async () => {
+    if (!user?.id) return;
+    const res = await getCustomerAccountSnapshotAction(user.id);
+    setAddresses(res.addresses);
+  };
   if (!mounted) {
     return <div className="h-72 rounded-2xl bg-default-200 animate-pulse" />;
   }
