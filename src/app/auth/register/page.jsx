@@ -4,18 +4,40 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Input } from "@heroui/react";
-import { User, Mail, Lock } from "lucide-react";
+import { User, Mail, Lock, AlertCircle } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
+import { useAuth } from "@/context/AuthContext";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { refetchSession } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || password.length < 6) return;
-    router.push(`/auth/verify-email?email=${encodeURIComponent(email.trim())}`);
+    setError("");
+    setSubmitting(true);
+
+    const { error: signUpError } = await authClient.signUp.email({
+      name: name.trim(),
+      email: email.trim(),
+      password,
+    });
+
+    setSubmitting(false);
+
+    if (signUpError) {
+      setError(signUpError.message || "Registration failed.");
+      return;
+    }
+
+    await refetchSession();
+    router.push("/shop");
+    router.refresh();
   };
 
   return (
@@ -26,6 +48,13 @@ export default function RegisterPage() {
           Join Vendora to track orders, save wishlists, and become a seller
         </p>
       </div>
+
+      {error && (
+        <div className="rounded-xl border border-danger/40 bg-danger/10 p-3 flex items-center gap-2 text-xs text-danger">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       <form onSubmit={handleRegister} className="space-y-4">
         <div className="space-y-1">
@@ -58,12 +87,12 @@ export default function RegisterPage() {
         </div>
 
         <div className="space-y-1">
-          <label className="text-xs font-medium text-default-600">Password (min 6 chars)</label>
+          <label className="text-xs font-medium text-default-600">Password (min 8 chars)</label>
           <div className="relative flex items-center">
             <Lock className="h-4 w-4 text-default-400 absolute left-3 pointer-events-none" />
             <Input
               type="password"
-              minLength={6}
+              minLength={8}
               required
               placeholder="••••••••"
               value={password}
@@ -73,8 +102,8 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        <Button type="submit" variant="primary" className="w-full">
-          Create Account
+        <Button type="submit" variant="primary" className="w-full" isDisabled={submitting}>
+          {submitting ? "Creating Account..." : "Create Account"}
         </Button>
       </form>
 
