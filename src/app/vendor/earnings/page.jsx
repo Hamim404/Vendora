@@ -1,6 +1,7 @@
 import { DollarSign, Percent, Wallet } from "lucide-react";
 import { getVendorDashboardSnapshot } from "@/services/vendor";
 import { formatCurrency } from "@/lib/format";
+import { PayoutHistoryClient } from "./PayoutHistoryClient";
 
 export const metadata = { title: "Earnings & Payouts" };
 
@@ -50,6 +51,7 @@ export default async function VendorEarningsPage() {
           </p>
         </div>
       </div>
+      <PayoutHistoryClient maxAvailable={kpis.netEarnings} />
     </div>
   );
 }

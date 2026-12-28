@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Input } from "@heroui/react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Pencil, Check, X } from "lucide-react";
 import {
   addCategoryAction,
+  editCategoryAction,
   deleteCategoryAction,
 } from "@/actions/admin.actions";
 
@@ -15,6 +16,10 @@ export function CategoryManagerClient({ categories }) {
   const [subs, setSubs] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [editingId, setEditingId] = useState(null);
+  const [editName, setEditName] = useState("");
+  const [editSubs, setEditSubs] = useState("");
+
   const handleAdd = async (e) => {
     e.preventDefault();
     if (!name.trim()) return;
@@ -23,6 +28,21 @@ export function CategoryManagerClient({ categories }) {
     setBusy(false);
     setName("");
     setSubs("");
+    router.refresh();
+  };
+
+  const startEdit = (cat) => {
+    setEditingId(cat.id);
+    setEditName(cat.name);
+    setEditSubs((cat.subCategories || []).join(", "));
+  };
+
+  const saveEdit = async (categoryId) => {
+    if (!editName.trim()) return;
+    setBusy(true);
+    await editCategoryAction(categoryId, editName, editSubs);
+    setBusy(false);
+    setEditingId(null);
     router.refresh();
   };
 
@@ -53,27 +73,74 @@ export function CategoryManagerClient({ categories }) {
         {categories.map((cat) => (
           <div
             key={cat.id}
-            className="rounded-2xl border border-divider bg-content1 p-5 flex items-start justify-between gap-4"
+            className="rounded-2xl border border-divider bg-content1 p-5 space-y-3"
           >
-            <div>
-              <h2 className="font-bold text-base">{cat.name}</h2>
-              <p className="text-xs text-default-500 mt-1">
-                Subcategories: {cat.subCategories.join(", ")}
-              </p>
-            </div>
-            <Button
-              isIconOnly
-              size="sm"
-              variant="ghost"
-              aria-label="Delete category"
-              className="text-danger"
-              onPress={async () => {
-                await deleteCategoryAction(cat.id);
-                router.refresh();
-              }}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
+            {editingId === cat.id ? (
+              <div className="space-y-2.5">
+                <Input
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  placeholder="Category name"
+                />
+                <Input
+                  value={editSubs}
+                  onChange={(e) => setEditSubs(e.target.value)}
+                  placeholder="Subcategories (comma-separated)"
+                />
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    isDisabled={busy}
+                    onPress={() => saveEdit(cat.id)}
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Save</span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onPress={() => setEditingId(null)}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    <span>Cancel</span>
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="font-bold text-base">{cat.name}</h2>
+                  <p className="text-xs text-default-500 mt-1">
+                    Subcategories: {(cat.subCategories || []).join(", ")}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Button
+                    isIconOnly
+                    size="sm"
+                    variant="ghost"
+                    aria-label="Edit category"
+                    onPress={() => startEdit(cat)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    isIconOnly
+                    size="sm"
+                    variant="ghost"
+                    aria-label="Delete category"
+                    className="text-danger"
+                    onPress={async () => {
+                      await deleteCategoryAction(cat.id);
+                      router.refresh();
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         ))}
       </div>

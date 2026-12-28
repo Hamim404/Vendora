@@ -126,3 +126,37 @@ export async function updatePlatformSettingsAction(data) {
   revalidatePath("/checkout");
   return { success: true };
 }
+export async function editCategoryAction(categoryId, name, subCategoriesRaw) {
+  await apiFetch(`/admin/categories/${encodeURIComponent(categoryId)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ name, subCategoriesRaw }),
+  });
+  revalidatePath("/admin/categories");
+  revalidatePath("/shop");
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function adminUpdateOrderStatusAction(orderId, nextStatus) {
+  await apiFetch(`/admin/orders/${encodeURIComponent(orderId)}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ nextStatus }),
+  });
+  revalidatePath("/admin/orders");
+  revalidatePath("/account/orders");
+  return { success: true };
+}
+
+export async function updateTaxAndPoliciesAction(taxRate, policies) {
+  await apiFetch("/admin/settings/policies", {
+    method: "PATCH",
+    body: JSON.stringify({ taxRate, policies }),
+  });
+  revalidatePath("/admin/settings");
+  revalidatePath("/policies/[policySlug]");
+  return { success: true };
+}
+
+export async function getReportsBreakdownAction() {
+  return apiFetch("/admin/reports/breakdown");
+}

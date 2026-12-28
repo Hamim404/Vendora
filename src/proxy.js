@@ -3,12 +3,16 @@ import { NextResponse } from "next/server";
 export function proxy(request) {
   const { pathname } = request.nextUrl;
 
+  const sessionToken =
+    request.cookies.get("better-auth.session_token")?.value ||
+    request.cookies.get("__Secure-better-auth.session_token")?.value;
+
   const rawRoles = request.cookies.get("vendora_roles")?.value || "";
   const status = request.cookies.get("vendora_status")?.value || "active";
   const roles = rawRoles ? rawRoles.split(",") : [];
-  const isLoggedIn = roles.length > 0;
+  const isLoggedIn = Boolean(sessionToken) && roles.length > 0;
 
-  // FR-3: Block suspended/blocked users from protected portals
+  // Block suspended/blocked users immediately
   if (isLoggedIn && status === "blocked") {
     return NextResponse.redirect(
       new URL("/auth/login?error=blocked", request.url),

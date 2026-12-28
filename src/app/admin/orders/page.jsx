@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@heroui/react";
 import { getAdminSnapshot } from "@/services/admin";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { AdminOrderStatusSelect } from "./AdminOrderStatusSelect";
 
 export const metadata = { title: "Platform Orders" };
 
@@ -53,9 +54,10 @@ export default async function AdminOrdersPage() {
                   {formatCurrency(o.total)}
                 </td>
                 <td className="px-4 py-3">
-                  <span className="badge badge-primary badge-sm">
-                    {o.status}
-                  </span>
+                  <AdminOrderStatusSelect
+                    orderId={o.id}
+                    currentStatus={o.status}
+                  />
                 </td>
                 <td className="px-4 py-3 text-right">
                   <Link href={`/account/orders/${o.id}`}>

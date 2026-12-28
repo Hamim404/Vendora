@@ -56,3 +56,33 @@ export async function updateVendorProductAction(
   revalidatePath("/");
   return { success: true };
 }
+export async function uploadImageAction(dataUrl, fileName) {
+  const res = await apiFetch("/upload", {
+    method: "POST",
+    body: JSON.stringify({ dataUrl, fileName }),
+  });
+  return res;
+}
+export async function toggleArchiveVendorProductAction(productId) {
+  const res = await apiFetch(`/vendor/products/${encodeURIComponent(productId)}/archive`, {
+    method: "PATCH",
+  });
+  revalidatePath("/vendor/products");
+  revalidatePath("/shop");
+  revalidatePath("/");
+  return res;
+}
+
+export async function getVendorPayoutsAction() {
+  const res = await apiFetch("/vendor/payouts");
+  return Array.isArray(res) ? res : [];
+}
+
+export async function requestVendorPayoutAction(amount, method) {
+  const res = await apiFetch("/vendor/payouts", {
+    method: "POST",
+    body: JSON.stringify({ amount, method }),
+  });
+  revalidatePath("/vendor/earnings");
+  return res;
+}
