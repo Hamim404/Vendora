@@ -2,6 +2,9 @@
 const nextConfig = {
   experimental: {
     agentFeedback: true,
+    serverActions: {
+      bodySizeLimit: "8mb",
+    },
   },
   reactCompiler: true,
   turbopack: {
