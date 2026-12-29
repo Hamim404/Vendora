@@ -2,41 +2,55 @@
 
 import { useState } from "react";
 import { Button, Input } from "@heroui/react";
-import { Lock, CheckCircle2 } from "lucide-react";
+import { Lock, CheckCircle2, AlertCircle } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 export default function CustomerSecurityPage() {
-  const [currentPw, setCurrentPw] = useState("");
-  const [newPw, setNewPw] = useState("");
-  const [confirmPw, setConfirmPw] = useState("");
-  const [status, setStatus] = useState(null);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (newPw.length < 6) {
-      setStatus({
-        type: "error",
-        text: "New password must be at least 6 characters.",
-      });
+    setError("");
+    setSaved(false);
+
+    if (newPassword !== confirmPassword) {
+      setError("New passwords do not match.");
       return;
     }
-    if (newPw !== confirmPw) {
-      setStatus({ type: "error", text: "New passwords do not match." });
+
+    setSaving(true);
+    const { error: changeErr } = await authClient.changePassword({
+      currentPassword,
+      newPassword,
+      revokeOtherSessions: false,
+    });
+    setSaving(false);
+
+    if (changeErr) {
+      setError(changeErr.message || "Could not change password.");
       return;
     }
-    setCurrentPw("");
-    setNewPw("");
-    setConfirmPw("");
-    setStatus({ type: "success", text: "Password updated successfully!" });
+
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000);
   };
 
   return (
-    <div className="max-w-xl space-y-6">
+    <div className="max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">
           Security & Password
         </h1>
         <p className="text-sm text-default-500 mt-1">
-          Update your password to keep your account protected
+          Update your Better Auth account password
         </p>
       </div>
 
@@ -48,63 +62,60 @@ export default function CustomerSecurityPage() {
           <label className="text-xs font-medium text-default-600">
             Current Password
           </label>
-          <div className="relative flex items-center">
-            <Lock className="h-4 w-4 text-default-400 absolute left-3 pointer-events-none" />
-            <Input
-              type="password"
-              required
-              value={currentPw}
-              onChange={(e) => setCurrentPw(e.target.value)}
-              className="pl-9 w-full"
-            />
-          </div>
+          <Input
+            type="password"
+            required
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            className="w-full"
+          />
         </div>
 
         <div className="space-y-1">
           <label className="text-xs font-medium text-default-600">
-            New Password
+            New Password (min 8 chars)
           </label>
-          <div className="relative flex items-center">
-            <Lock className="h-4 w-4 text-default-400 absolute left-3 pointer-events-none" />
-            <Input
-              type="password"
-              required
-              value={newPw}
-              onChange={(e) => setNewPw(e.target.value)}
-              className="pl-9 w-full"
-            />
-          </div>
+          <Input
+            type="password"
+            minLength={8}
+            required
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            className="w-full"
+          />
         </div>
 
         <div className="space-y-1">
           <label className="text-xs font-medium text-default-600">
             Confirm New Password
           </label>
-          <div className="relative flex items-center">
-            <Lock className="h-4 w-4 text-default-400 absolute left-3 pointer-events-none" />
-            <Input
-              type="password"
-              required
-              value={confirmPw}
-              onChange={(e) => setConfirmPw(e.target.value)}
-              className="pl-9 w-full"
-            />
-          </div>
+          <Input
+            type="password"
+            minLength={8}
+            required
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="w-full"
+          />
         </div>
 
-        {status && (
-          <p
-            className={`text-xs font-medium flex items-center gap-1.5 ${
-              status.type === "error" ? "text-danger" : "text-success"
-            }`}
-          >
-            {status.type === "success" && <CheckCircle2 className="h-4 w-4" />}
-            <span>{status.text}</span>
+        {error && (
+          <p className="flex items-center gap-1.5 text-xs font-medium text-danger">
+            <AlertCircle className="h-4 w-4" />
+            <span>{error}</span>
           </p>
         )}
 
-        <Button type="submit" variant="primary">
-          Change Password
+        {saved && (
+          <p className="flex items-center gap-1.5 text-xs font-medium text-success">
+            <CheckCircle2 className="h-4 w-4" />
+            <span>Password updated successfully!</span>
+          </p>
+        )}
+
+        <Button type="submit" variant="primary" isDisabled={saving}>
+          <Lock className="h-4 w-4" />
+          <span>{saving ? "Updating..." : "Update Password"}</span>
         </Button>
       </form>
     </div>
