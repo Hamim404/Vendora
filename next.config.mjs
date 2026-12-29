@@ -22,7 +22,10 @@ const nextConfig = {
         protocol: "https",
         hostname: "unsplash.com",
       },
-      { protocol: "https", hostname: "https://cloudinary.com" },
+      {
+        protocol: "https",
+        hostname: "https://cloudinary.com",
+      },
     ],
   },
 };

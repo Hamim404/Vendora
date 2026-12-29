@@ -50,7 +50,6 @@ export default function CheckoutPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [stripeSessionOrder, setStripeSessionOrder] = useState(null);
 
   if (!mounted) {
     return (
@@ -122,66 +121,7 @@ export default function CheckoutPage() {
     }
   };
 
-  if (stripeSessionOrder) {
-    return (
-      <div className="mx-auto max-w-lg px-4 py-16">
-        <div className="rounded-2xl border border-divider bg-content1 p-8 space-y-6 text-center shadow-lg">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <CreditCard className="h-6 w-6" />
-          </div>
-          <div className="space-y-1">
-            <span className="badge badge-primary badge-sm">
-              Stripe Checkout (USD Sandbox)
-            </span>
-            <h1 className="text-xl font-bold pt-1">Complete Card Payment</h1>
-            <p className="text-xs text-default-500">
-              Order ID:{" "}
-              <span className="font-mono font-semibold">
-                {stripeSessionOrder.id}
-              </span>
-            </p>
-          </div>
 
-          <div className="rounded-xl bg-background p-4 border border-divider">
-            <p className="text-xs text-default-500">Total Amount (USD)</p>
-            <p className="text-3xl font-bold text-primary mt-1">
-              {formatCurrency(stripeSessionOrder.total)}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <form action="/api/payments/stripe/callback" method="POST">
-              <input
-                type="hidden"
-                name="order_id"
-                value={stripeSessionOrder.id}
-              />
-              <input type="hidden" name="status" value="PAID" />
-              <Button type="submit" variant="primary" className="w-full">
-                Simulate Stripe Paid
-              </Button>
-            </form>
-
-            <form action="/api/payments/stripe/callback" method="POST">
-              <input
-                type="hidden"
-                name="order_id"
-                value={stripeSessionOrder.id}
-              />
-              <input type="hidden" name="status" value="FAILED" />
-              <Button
-                type="submit"
-                variant="secondary"
-                className="w-full text-danger"
-              >
-                Simulate Stripe Fail
-              </Button>
-            </form>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   if (items.length === 0) {
     return (

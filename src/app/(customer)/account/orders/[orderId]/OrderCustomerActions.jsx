@@ -3,14 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Input } from "@heroui/react";
-import { useAuth } from "@/context/AuthContext";
 import {
   cancelCustomerOrderAction,
   requestOrderRefundAction,
 } from "@/actions/account.actions";
 
 export function OrderCustomerActions({ order }) {
-  const { user } = useAuth();
   const router = useRouter();
   const [reason, setReason] = useState("");
   const [showRefundForm, setShowRefundForm] = useState(false);
@@ -24,10 +22,7 @@ export function OrderCustomerActions({ order }) {
 
   const handleCancel = async () => {
     setBusy(true);
-    const res = await cancelCustomerOrderAction(
-      user?.id || order.customerId,
-      order.id,
-    );
+    const res = await cancelCustomerOrderAction(order.id);
     setBusy(false);
     if (!res.success) setMsg(res.message);
     else router.refresh();
@@ -37,11 +32,7 @@ export function OrderCustomerActions({ order }) {
     e.preventDefault();
     if (!reason.trim()) return;
     setBusy(true);
-    const res = await requestOrderRefundAction(
-      user?.id || order.customerId,
-      order.id,
-      reason,
-    );
+    const res = await requestOrderRefundAction(order.id, reason);
     setBusy(false);
     if (!res.success) setMsg(res.message);
     else {

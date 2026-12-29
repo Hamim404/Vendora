@@ -37,7 +37,7 @@ export async function submitProductReviewAction({
   return { success: true };
 }
 
-export async function cancelCustomerOrderAction(_customerId, orderId) {
+export async function cancelCustomerOrderAction(orderId) {
   const res = await apiFetch(`/orders/${encodeURIComponent(orderId)}/cancel`, {
     method: "POST",
   });
@@ -51,7 +51,7 @@ export async function cancelCustomerOrderAction(_customerId, orderId) {
   return { success: true };
 }
 
-export async function requestOrderRefundAction(_customerId, orderId, reason) {
+export async function requestOrderRefundAction(orderId, reason) {
   const res = await apiFetch(`/orders/${encodeURIComponent(orderId)}/refund`, {
     method: "POST",
     body: JSON.stringify({ reason }),
@@ -94,4 +94,32 @@ export async function submitVendorApplicationAction(_userId, formData) {
   revalidatePath("/account/become-seller");
   revalidatePath("/admin/vendors");
   return { success: true };
+}
+
+export async function updateCustomerProfileAction({ name, phone }) {
+  const res = await apiFetch("/account/profile", {
+    method: "PATCH",
+    body: JSON.stringify({ name, phone }),
+  });
+  revalidatePath("/account/profile");
+  return { success: Boolean(res.success), message: res.message };
+}
+
+export async function updateVendorShopSettingsAction(data) {
+  const res = await apiFetch("/vendor/settings", {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+  revalidatePath("/vendor/settings");
+  revalidatePath("/vendor/dashboard");
+  revalidatePath("/vendors");
+  return { success: Boolean(res.success), message: res.message };
+}
+
+export async function submitContactInquiryAction(data) {
+  const res = await apiFetch("/contact", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+  return { success: Boolean(res.success), message: res.message };
 }

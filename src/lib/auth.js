@@ -4,7 +4,7 @@ import { MongoClient } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
 if (!uri) {
-  throw new Error("Missing MONGODB_URI in vendora/.env.local");
+  throw new Error("Missing MONGODB_URI in vendora/.env");
 }
 
 const globalForMongo = globalThis;
@@ -20,6 +20,14 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
+    async sendResetPassword({ user, url }) {
+      console.log(`[Vendora Password Reset] ${user.email} -> ${url}`);
+    },
+  },
+  emailVerification: {
+    async sendVerificationEmail({ user, url }) {
+      console.log(`[Vendora Email Verification] ${user.email} -> ${url}`);
+    },
   },
   user: {
     additionalFields: {
@@ -38,6 +46,12 @@ export const auth = betterAuth({
         required: false,
         defaultValue: "",
         input: false,
+      },
+      phone: {
+        type: "string",
+        required: false,
+        defaultValue: "",
+        input: true,
       },
     },
   },
