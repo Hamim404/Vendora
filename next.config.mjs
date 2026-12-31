@@ -27,6 +27,14 @@ const nextConfig = {
       },
       {
         protocol: "https",
+        hostname: "**.cloudinary.com",
+      },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+      },
+      {
+        protocol: "https",
         hostname: "https://cloudinary.com",
       },
     ],

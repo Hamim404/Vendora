@@ -55,7 +55,8 @@ function ProfileForm({ user, refetchSession }) {
         </label>
         <Input
           value={user?.email || ""}
-          isDisabled
+          disabled
+          readOnly
           className="w-full opacity-75"
         />
       </div>

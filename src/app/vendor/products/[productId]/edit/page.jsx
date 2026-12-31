@@ -1,27 +1,31 @@
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getStore } from "@/data/store";
+import { getVendorDashboardSnapshot } from "@/services/vendor";
+import { getCategories } from "@/services/products";
 import { EditProductForm } from "./EditProductForm";
 
-async function EditProductLoader({ params }) {
+export const metadata = { title: "Edit Product" };
+
+export default async function EditProductPage({ params }) {
   const { productId } = await params;
-  const store = getStore();
-  const product = store.products.find(
-    (p) => p.id === productId && p.vendorId === "v-1",
-  );
+
+  const [snapshot, categories] = await Promise.all([
+    getVendorDashboardSnapshot(),
+    getCategories(),
+  ]);
+
+  const product = snapshot?.products?.find((p) => p.id === productId);
   if (!product) notFound();
 
-  return <EditProductForm product={product} categories={store.categories} />;
-}
-
-export default function VendorEditProductPage({ params }) {
   return (
-    <Suspense
-      fallback={
-        <div className="h-96 rounded-2xl bg-default-200 animate-pulse" />
-      }
-    >
-      <EditProductLoader params={params} />
-    </Suspense>
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Edit Product</h1>
+        <p className="text-sm text-default-500 mt-1">
+          Update pricing, inventory stock, status, or images
+        </p>
+      </div>
+
+      <EditProductForm product={product} categories={categories} />
+    </div>
   );
 }

@@ -5,14 +5,13 @@ import Image from "next/image";
 import { Input } from "@heroui/react";
 import { Upload, AlertCircle, Link2, Loader2 } from "lucide-react";
 import { validateImageFile } from "@/lib/validators";
-import { uploadImageAction } from "@/actions/product.actions";
 
 export function ImageUploader({ value = "", onChange }) {
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(value);
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -24,21 +23,30 @@ export function ImageUploader({ value = "", onChange }) {
 
     setError("");
     setUploading(true);
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = String(reader.result);
-      setPreviewUrl(dataUrl);
-      const res = await uploadImageAction(dataUrl, file.name);
+    setPreviewUrl(URL.createObjectURL(file));
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
       setUploading(false);
 
-      if (!res.ok || !res.success) {
-        setError(res.message || "Cloud upload failed.");
+      if (!res.ok || !data.success) {
+        setError(data.message || "Cloud upload failed.");
         return;
       }
-      setPreviewUrl(res.url);
-      onChange(res.url);
-    };
-    reader.readAsDataURL(file);
+
+      setPreviewUrl(data.url);
+      onChange(data.url);
+    } catch {
+      setUploading(false);
+      setError("Network error while uploading image.");
+    }
   };
 
   const handleUrlChange = (url) => {

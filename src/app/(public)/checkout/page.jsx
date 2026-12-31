@@ -121,8 +121,6 @@ export default function CheckoutPage() {
     }
   };
 
-
-
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center space-y-4">
@@ -165,9 +163,16 @@ export default function CheckoutPage() {
       )}
 
       {serverError && (
-        <div className="rounded-xl border border-danger/40 bg-danger/10 p-4 flex items-center gap-2.5 text-sm text-danger">
-          <AlertCircle className="h-4 w-4 shrink-0" />
+        <div className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-xs text-danger flex items-center justify-between gap-2">
           <span>{serverError}</span>
+          {serverError.toLowerCase().includes("verify") && (
+            <Link
+              href="/auth/verify-email"
+              className="font-bold underline shrink-0"
+            >
+              Verify Email →
+            </Link>
+          )}
         </div>
       )}
 
@@ -275,7 +280,22 @@ export default function CheckoutPage() {
               <CreditCard className="h-5 w-5 text-primary" />
               <span>Payment Method</span>
             </div>
-
+            {form.paymentMethod === "STRIPE" && (
+              <div className="rounded-xl border border-primary/30 bg-primary/5 p-3.5 text-xs space-y-1">
+                <p className="font-semibold text-primary">
+                  Stripe Sandbox Mode (Portfolio Demo)
+                </p>
+                <p className="text-default-600">
+                  Use test card{" "}
+                  <span className="font-mono font-bold">
+                    4242 4242 4242 4242
+                  </span>
+                  , any future expiry (e.g.,{" "}
+                  <span className="font-mono">12/28</span>), and any 3-digit
+                  CVC.
+                </p>
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label
                 className={`flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition-colors ${
