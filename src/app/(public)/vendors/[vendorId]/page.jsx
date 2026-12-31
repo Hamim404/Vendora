@@ -4,7 +4,10 @@ import { Star, MapPin, Mail, Phone } from "lucide-react";
 import { getVendorById, getProducts } from "@/services/products";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { ProductCard } from "@/components/product/ProductCard";
-import Image from "next/image";
+import {
+  VendorAvatar,
+  VendorBanner,
+} from "@/components/vendor/VendorBrandVisuals";
 
 async function VendorStorefrontContent({ params }) {
   const { vendorId } = await params;
@@ -20,24 +23,16 @@ async function VendorStorefrontContent({ params }) {
       />
 
       <div className="overflow-hidden rounded-2xl border border-divider bg-content1">
-        <div className="relative h-44 sm:h-56 w-full bg-default-100">
-          <Image
-            src={vendor.banner}
-            alt={vendor.name}
-            fill
-            sizes="100vw"
-            className="object-cover"
+        <div className="h-44 sm:h-56 w-full bg-default-100">
+          <VendorBanner
+            name={vendor.name}
+            banner={vendor.banner}
+            heightClass="h-44 sm:h-56"
           />
         </div>
         <div className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start sm:items-center gap-4">
-            <Image
-              src={vendor.logo}
-              alt={vendor.name}
-              width={80}
-              height={80}
-              className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover border-2 border-background shadow-md shrink-0"
-            />
+            <VendorAvatar name={vendor.name} logo={vendor.logo} size="lg" />
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-bold">{vendor.name}</h1>

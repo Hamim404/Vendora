@@ -19,6 +19,7 @@ import {
 import { ProductCard } from "@/components/product/ProductCard";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { StaggerGrid, StaggerItem } from "@/components/motion/StaggerContainer";
+import { VendorAvatar, VendorBanner } from "@/components/vendor/VendorBrandVisuals";
 
 export default async function HomePage() {
   const [newestData, popularData, categories, vendors, coupons] =
@@ -89,7 +90,7 @@ export default async function HomePage() {
             <FadeIn delay={0.12} className="relative">
               <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-divider shadow-lg bg-default-100">
                 <img
-                  src="https://unsplash.com"
+                  src="https://images.unsplash.com/photo-1784537642955-9d371c0cbf91"
                   alt="Vendora Marketplace Showcase"
                   className="h-full w-full object-cover"
                 />
@@ -238,20 +239,12 @@ export default async function HomePage() {
             <StaggerItem key={vendor.id}>
               <Card className="overflow-hidden border border-divider/70">
                 <div className="h-32 w-full overflow-hidden bg-default-100">
-                  <img
-                    src={vendor.banner}
-                    alt={vendor.name}
-                    className="h-full w-full object-cover"
-                  />
+                  <VendorBanner name={vendor.name} banner={vendor.banner} />
                 </div>
                 <Card.Content className="p-5">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3.5">
-                      <img
-                        src={vendor.logo}
-                        alt={vendor.name}
-                        className="h-12 w-12 rounded-xl object-cover border border-divider"
-                      />
+                      <VendorAvatar name={vendor.name} logo={vendor.logo} size="md" />
                       <div>
                         <h3 className="font-bold text-base">{vendor.name}</h3>
                         <div className="flex items-center gap-3 text-xs text-default-500 mt-1">
