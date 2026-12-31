@@ -2,6 +2,7 @@
 const nextConfig = {
   experimental: {
     agentFeedback: true,
+    proxyClientMaxBodySize: "8mb",
     serverActions: {
       bodySizeLimit: "8mb",
     },
@@ -19,23 +20,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "**.cloudinary.com",
-      },
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-      },
-      {
-        protocol: "https",
-        hostname: "https://cloudinary.com",
+        hostname: "**",
       },
     ],
   },
