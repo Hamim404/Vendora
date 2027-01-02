@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { Button, Card } from "@heroui/react";
 import {
+  VendorAvatar,
+  VendorBanner,
+} from "@/components/vendor/VendorBrandVisuals";
+
+import {
   ArrowRight,
   ShieldCheck,
   Truck,
@@ -19,7 +24,6 @@ import {
 import { ProductCard } from "@/components/product/ProductCard";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { StaggerGrid, StaggerItem } from "@/components/motion/StaggerContainer";
-import { VendorAvatar, VendorBanner } from "@/components/vendor/VendorBrandVisuals";
 
 export default async function HomePage() {
   const [newestData, popularData, categories, vendors, coupons] =
@@ -51,18 +55,28 @@ export default async function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg text-default-500 max-w-xl leading-relaxed">
-                Compare authentic gadgets, artisan handloom fashion, and everyday essentials across verified shops with secure online payment or Cash on Delivery.
+                Compare authentic gadgets, artisan handloom fashion, and
+                everyday essentials across verified shops with secure online
+                payment or Cash on Delivery.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link href="/shop">
-                  <Button variant="primary" size="lg" className="rounded-full px-6">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    className="rounded-full px-6"
+                  >
                     <span>Explore Shop</span>
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
                 <Link href="/account/become-seller">
-                  <Button variant="secondary" size="lg" className="rounded-full px-6">
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    className="rounded-full px-6"
+                  >
                     <Store className="h-4 w-4" />
                     <span>Open Your Shop</span>
                   </Button>
@@ -116,7 +130,9 @@ export default async function HomePage() {
                       {coupons[0].code}
                     </span>
                   </p>
-                  <p className="text-xs text-default-500">{coupons[0].description}</p>
+                  <p className="text-xs text-default-500">
+                    {coupons[0].description}
+                  </p>
                 </div>
               </div>
               <Link href="/offers">
@@ -134,12 +150,17 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
         <div className="flex items-end justify-between">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Shop by Category</h2>
+            <h2 className="text-2xl font-bold tracking-tight">
+              Shop by Category
+            </h2>
             <p className="text-sm text-default-500 mt-1">
               Browse curated collections across top departments
             </p>
           </div>
-          <Link href="/shop" className="text-sm font-medium text-primary hover:underline">
+          <Link
+            href="/shop"
+            className="text-sm font-medium text-primary hover:underline"
+          >
             All Categories
           </Link>
         </div>
@@ -218,62 +239,69 @@ export default async function HomePage() {
 
       {/* 6. Top Vendors */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
-        <div className="flex items-end justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Top Verified Vendors</h2>
+            <h2 className="text-2xl font-bold tracking-tight">
+              Top Verified Vendors
+            </h2>
             <p className="text-sm text-default-500 mt-1">
               Explore official storefronts from independent merchants
             </p>
           </div>
           <Link
             href="/vendors"
-            className="text-sm font-medium text-primary hover:underline flex items-center gap-1"
+            className="text-sm font-semibold text-primary hover:underline"
           >
-            <span>All Vendors</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            All Vendors →
           </Link>
         </div>
 
-   <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {vendors.map((vendor) => (
-            <StaggerItem key={vendor.id}>
-              <Card className="overflow-hidden border border-divider/70">
-                <div className="h-32 w-full overflow-hidden bg-default-100">
-                  <VendorBanner name={vendor.name} banner={vendor.banner} />
-                </div>
-                <Card.Content className="p-5">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3.5">
-                      <VendorAvatar name={vendor.name} logo={vendor.logo} size="md" />
-                      <div>
-                        <h3 className="font-bold text-base">{vendor.name}</h3>
-                        <div className="flex items-center gap-3 text-xs text-default-500 mt-1">
-                          <span className="flex items-center gap-1">
-                            <Star className="h-3.5 w-3.5 fill-warning text-warning" />
-                            {vendor.rating}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <MapPin className="h-3.5 w-3.5" />
-                            {vendor.location}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <Link href={`/vendors/${vendor.id}`}>
-                      <Button variant="secondary" size="sm">
-                        Visit Shop
-                      </Button>
-                    </Link>
+            <div
+              key={vendor.id}
+              className="rounded-2xl border border-divider bg-content1 p-5 flex flex-col justify-between gap-4 hover:border-primary/40 transition-colors"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center gap-3.5">
+                  <div className="h-12 w-12 rounded-xl bg-primary/15 text-primary border border-primary/25 flex items-center justify-center text-lg font-bold shrink-0">
+                    {vendor.name?.trim().charAt(0).toUpperCase() || "V"}
                   </div>
-                  <p className="text-sm text-default-500 mt-3 line-clamp-2">
-                    {vendor.description}
-                  </p>
-                </Card.Content>
-              </Card>
-            </StaggerItem>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="font-bold text-base truncate">
+                        {vendor.name}
+                      </h3>
+                      <span className="badge badge-success badge-xs text-white shrink-0">
+                        Verified
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-default-500 mt-0.5">
+                      <span className="flex items-center gap-1 font-medium text-foreground">
+                        <Star className="h-3.5 w-3.5 fill-warning text-warning" />
+                        {vendor.rating}
+                      </span>
+                      <span className="flex items-center gap-1 truncate">
+                        <MapPin className="h-3.5 w-3.5 shrink-0" />
+                        {vendor.location}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-xs sm:text-sm text-default-500 line-clamp-2 leading-relaxed">
+                  {vendor.description}
+                </p>
+              </div>
+
+              <Link href={`/vendors/${vendor.id}`} className="w-full">
+                <Button size="sm" variant="secondary" className="w-full">
+                  Visit Shop
+                </Button>
+              </Link>
+            </div>
           ))}
-        </StaggerGrid>
+        </div>
       </section>
     </div>
   );
